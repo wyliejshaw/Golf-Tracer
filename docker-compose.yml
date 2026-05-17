@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=development
+      - PYTHON_SERVICE_URL=http://processing:5001
+      - PORT=5000
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/src:/app/src
+    depends_on:
+      - processing
+    networks:
+      - golf-tracer-network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:5000/api
+    depends_on:
+      - backend
+    networks:
+      - golf-tracer-network
+
+  processing:
+    build: ./processing
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./processing/src:/app/src
+    networks:
+      - golf-tracer-network
+
+networks:
+  golf-tracer-network:
+    driver: bridge
